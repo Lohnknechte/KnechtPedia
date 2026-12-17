@@ -131,7 +131,7 @@ KnechtPedia/
 
 - FR-2.1 (Struktur): Metadaten je Profil:
   - `id`: UUIDv7, unveränderlich
-  - `displayName`: nach `trim()` 1–64 Unicode-Codepoints, keine Steuerzeichen, Duplikate erlaubt
+  - `displayName`: nach `trim()` 1-64 Unicode-Codepoints, keine Steuerzeichen, Duplikate erlaubt
   - `slug`: eindeutiger, normalisierter Ordnername (`^[a-z0-9][a-z0-9_-]{0,47}$`), unveränderlich
   - `createdAt`, `lastUsedAt`: ISO-8601-UTC (`lastUsedAt` wird beim Öffnen aktualisiert)
 - FR-2.2 (Register): Alle Profile liegen in `<DATA_ROOT>/profiles.json`, Format `{ "schemaVersion": 1, "profiles": [ … ] }`. Unbekannte Felder werden ignoriert; eine höhere `schemaVersion` als bekannt führt zu einer Fehlermeldung ohne Überschreiben.
@@ -159,7 +159,7 @@ KnechtPedia/
   5. Zeichen außerhalb `[a-z0-9_-]` entfernen (damit entfallen `/`, `\`, `.`, `..`)
   6. Mehrfach-`-` zusammenfassen; führende/nachfolgende `-`/`_` entfernen
   7. Auf 48 Zeichen kürzen, danach Schritt 6 (Ränder) wiederholen
-  8. Leer oder reservierter Windows-Gerätename (`con`, `prn`, `aux`, `nul`, `com1`–`com9`, `lpt1`–`lpt9`) → `profile`
+  8. Leer oder reservierter Windows-Gerätename (`con`, `prn`, `aux`, `nul`, `com1`-`com9`, `lpt1`-`lpt9`) → `profile`
   9. Kollision (im Register oder als Ordner): `-2`, `-3`, … anhängen (Basis so kürzen, dass Gesamtlänge ≤ 48)
 
   Das Ergebnis erfüllt immer den Regex aus FR-2.1.
@@ -189,7 +189,7 @@ KnechtPedia/
 - FR-3.3 (Schlüssel & Zeitstempel): Hauptentitäten haben UUIDv7 (Kleinbuchstaben, 36 Zeichen) als `TEXT`-Primärschlüssel sowie `created_at` und `updated_at` als `INTEGER NOT NULL` (Unix-Millisekunden, UTC), im Repository mit der injizierten `Clock` gesetzt (keine Trigger). ISO-8601 nur in JSON-Dateien (Register, Manifest, `profile.json`).
 - FR-3.4 (Migrationen & Pre-Migration-Backup): Schemaänderungen nur über nummerierte `.sqm`-Dateien, je Version ein eingecheckter Snapshot (`databases/<n>.db`). Migration nicht implizit durch den Treiber, sondern explizit im `DatabaseOpener`:
   1. Profil-Lock erwerben (FR-5.3).
-  2. `PRAGMA user_version` lesen, ohne zu migrieren (Kopfbytes 60–63 oder Verbindung ohne Schema-Callback).
+  2. `PRAGMA user_version` lesen, ohne zu migrieren (Kopfbytes 60-63 oder Verbindung ohne Schema-Callback).
   3. Datei-Version > App-Version: Öffnen verweigern (`SchemaTooNew`), nichts verändern.
   4. Datei-Version < App-Version: freien Speicher prüfen (≥ 2× DB-Größe, sonst Abbruch mit Meldung) und konsistentes Backup `knechtpedia.db.bak.<old_version>` anlegen (`wal_checkpoint(TRUNCATE)` + Schließen vor dem Kopieren, oder `VACUUM INTO`; bloßes Kopieren einer offenen DB samt `-wal` ist unzulässig).
   5. Migrationsschritte in einer Transaktion.
@@ -253,7 +253,7 @@ Domäne: IT-Lerninhalte für Ausbildung und Studium (Software Engineering, Syste
 - FR-6.4 Medien/Anhänge: ja/nein; Speicherform (BLOB oder Dateien im Profil-Ordner; beeinflusst FR-4.x).
 - FR-6.5 Datenmengen: erwartete Datensatzzahl und maximale Profilgröße (Grundlage für NFR-2.x und ZIP-Limits).
 
-Die Infrastruktur nach 3.1–3.5 ist unabhängig davon umsetzbar (M0–M4).
+Die Infrastruktur nach 3.1-3.5 ist unabhängig davon umsetzbar (M0-M4).
 
 ## 4. Nicht-funktionale Anforderungen
 
@@ -289,7 +289,7 @@ Die Infrastruktur nach 3.1–3.5 ist unabhängig davon umsetzbar (M0–M4).
 ### 4.4 Sicherheit
 
 - NFR-4.1: Alle SQL-Zugriffe nutzen parametrisierte SQLDelight-Queries, keine String-Konkatenation.
-- NFR-4.2: Import-Archive gelten als nicht vertrauenswürdig (FR-4.2 Schritte 1–3).
+- NFR-4.2: Import-Archive gelten als nicht vertrauenswürdig (FR-4.2 Schritte 1-3).
 - NFR-4.3: Dateirechte gemäß FR-3.1 (`0700` auf POSIX-Desktops; Android/iOS privater App-Speicher).
 
 ## 5. Verifikation & Akzeptanzkriterien
@@ -319,7 +319,7 @@ Die Infrastruktur nach 3.1–3.5 ist unabhängig davon umsetzbar (M0–M4).
 
 | Risiko | Auswirkung | Maßnahme |
 | :-- | :-- | :-- |
-| System-SQLite auf Android 8–10 < 3.27 (kein `VACUUM INTO`) | Backup scheitert auf Teilen der Zielgeräte | Gebündelte SQLite oder `minSdk = 30` (FR-3.6, E-05); Fallback Checkpoint + Kopie; früher Test auf API-26-Emulator |
+| System-SQLite auf Android 8-10 < 3.27 (kein `VACUUM INTO`) | Backup scheitert auf Teilen der Zielgeräte | Gebündelte SQLite oder `minSdk = 30` (FR-3.6, E-05); Fallback Checkpoint + Kopie; früher Test auf API-26-Emulator |
 | Treiber wird beim Profilwechsel bei laufenden `asFlow()`-Collectors geschlossen | Exceptions/Abstürze | Schließreihenfolge FR-3.5, `flatMapLatest`, AC-18 |
 | Auto-Migration der Android-/Native-Treiber kollidiert mit Pre-Migration-Backup | Backup entsteht zu spät | Explizite Migration im `DatabaseOpener` (FR-3.4) |
 | ZIP in `commonMain` nicht verfügbar | Backup blockiert | Spike in M0, `expect`/`actual` (E-06) |
@@ -331,10 +331,10 @@ Die Infrastruktur nach 3.1–3.5 ist unabhängig davon umsetzbar (M0–M4).
 
 ### Empfohlene Meilensteine
 
-- M0 – Spikes: ZIP-Lösung, SQLite-Version auf Android, jpackage-Modulliste, File-Picker-Bibliothek, UUIDv7-Quelle.
-- M1 – Skelett & CI: Modulstruktur, Version Catalog, CI-Matrix (Linux/Windows/macOS), leere Apps auf allen Plattformen.
-- M2 – Profile: Core (Slug, Ergebnis-Typen), Register, Locks, Profilauswahl.
-- M3 – Datenbank: `DatabaseOpener`, PRAGMAs, Migrationspfad, Session-Lebenszyklus.
-- M4 – Backup/Restore.
-- M5 – Fachdomäne (nach Vorliegen von 3.6).
-- M6 – Packaging, Signierung, Release.
+- M0 - Spikes: ZIP-Lösung, SQLite-Version auf Android, jpackage-Modulliste, File-Picker-Bibliothek, UUIDv7-Quelle.
+- M1 - Skelett & CI: Modulstruktur, Version Catalog, CI-Matrix (Linux/Windows/macOS), leere Apps auf allen Plattformen.
+- M2 - Profile: Core (Slug, Ergebnis-Typen), Register, Locks, Profilauswahl.
+- M3 - Datenbank: `DatabaseOpener`, PRAGMAs, Migrationspfad, Session-Lebenszyklus.
+- M4 - Backup/Restore.
+- M5 - Fachdomäne (nach Vorliegen von 3.6).
+- M6 - Packaging, Signierung, Release.

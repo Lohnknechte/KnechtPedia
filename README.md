@@ -1,10 +1,6 @@
 # KnechtPedia
 
-Lernsoftware für deutsche Lehrlinge und Studierende im IT-Bereich: Software Engineering, Systemadministration, Datenbankadministration sowie Programmierung in Java, HTML/CSS/JS und SQL.
-
-KnechtPedia läuft als eigenständige App auf **Desktop** (Windows, macOS, Linux), **Android** und **iOS**. Alle Daten bleiben lokal auf dem Gerät: kein Server, kein Docker, keine Cloud, kein Login.
-
-> **Status:** In Entwicklung. Die Infrastruktur (Profile, Datenbank, Backup/Restore) wird zuerst umgesetzt, die Fachdomäne (Lerninhalte) folgt danach. Details stehen in der [Anforderungsspezifikation](Documentation/SRS.md).
+Lernsoftware für österreichische Lehrnende im IT-Bereich: Software Engineering, Systemadministration, Datenbankadministration sowie Programmierung in Java und SQL.
 
 ## Funktionen
 
@@ -55,6 +51,21 @@ Pro Profil kann nur eine Desktop-Instanz gleichzeitig laufen. Verschiedene Profi
 
 ## Entwicklung
 
+| Aspekt | Technologie |
+| --- | --- |
+| Sprache / Basis | Kotlin Multiplatform |
+| Build | Gradle (Kotlin DSL), Version Catalog |
+| UI | Compose for Desktop, Jetpack Compose, SwiftUI |
+| Datenbank | SQLite via SQLDelight 2.x |
+| Serialisierung / I/O | kotlinx-serialization, kotlinx-datetime, okio |
+| Asynchronität | kotlinx-coroutines |
+| Logging | Kermit |
+| Tests | kotlin.test, Turbine, JUnit 5, Kover |
+
+- Empfohlen: Intellij IDEA oder VSCode.
+- Agentic Coders sind erlaubt
+- Git-Interaktionen müssen vom Programmierer selbst ausgeführt werden.
+
 ### Voraussetzungen
 
 - JDK 21 (Toolchain wird über Gradle konfiguriert)
@@ -100,33 +111,6 @@ iOS-Tests (nur macOS):
 ```bash
 ./gradlew iosSimulatorArm64Test linkDebugFrameworkIosSimulatorArm64
 ```
-
-### Arbeitsweise
-
-1. Nie direkt auf `main` arbeiten, sondern einen Topic-Branch von einem aktuellen `main` anlegen:
-   ```bash
-   git switch main
-   git pull
-   git switch -c feature/kurze-beschreibung
-   ```
-   Empfohlene Präfixe: `feature/`, `fix/`, `docs/`, `refactor/`, `test/`.
-2. Kleine, fokussierte Commits im Imperativ (z. B. `Add slug collision handling`).
-3. Änderungen per Pull Request in `main` einbringen; direkte Pushes und Force-Pushes sind nicht erlaubt.
-
-Jede Verhaltensänderung braucht Tests (inklusive Fehlerfällen). Die vollständigen Regeln zu Architektur, Tests, Logging und der Pull-Request-Checkliste stehen in [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Technologie
-
-| Bereich | Technologie |
-| --- | --- |
-| Sprache / Basis | Kotlin Multiplatform |
-| Build | Gradle (Kotlin DSL), Version Catalog |
-| UI | Compose for Desktop, Jetpack Compose, SwiftUI |
-| Datenbank | SQLite via SQLDelight 2.x |
-| Serialisierung / I/O | kotlinx-serialization, kotlinx-datetime, okio |
-| Asynchronität | kotlinx-coroutines |
-| Logging | Kermit |
-| Tests | kotlin.test, Turbine, JUnit 5, Kover |
 
 ## Dokumentation
 

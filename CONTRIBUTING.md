@@ -18,8 +18,7 @@ Platform-specific packaging/testing tools:
 - Android (`.apk` / `.aab`): Android SDK (`minSdk = 26`)
 
 ## Repository layout
-
-KnechtPedia is a multi-module Gradle (Kotlin DSL) project with dependencies centralized in `gradle/libs.versions.toml`:
+KnechtPedia is a multi-module Gradle project with dependencies centralized in `gradle/libs.versions.toml`:
 
 ```text
 KnechtPedia/
@@ -74,26 +73,25 @@ On Desktop, you can override this with `KNECHTPEDIA_DATA_ROOT` and select a prof
 > Deleting `<DATA_ROOT>/profiles/<slug>/` removes that profile's saved data. Do this only when you want a clean slate.
 
 ## Workflow
-Branching strategy is 
+Branching strategy follows this pattern:
 
     Main <- Dev <- PR01, PR02, ...
 
-Pull Request from Main to Dev will only occur on major releases.
+Pull Request to Main from Dev will only occur on major releases.
 
-1. Create a Issue and create a related Branch. Checkout from this branch and work on it.
+1. Create a issue and create a related branch from the existing `dev`-Branch. Then checkout to the new branch.
     ```bash
     git pull
     git checkout branch
     ```
-2. Make small, focused commits (e.g., `Add slug collision handling to better manage achievements`).
-3. Do not mix unrelated changes in one branch.
+2. Make small commits (e.g., `Add slug collision handling to better manage achievements`).
+3. Do not mix unrelated changes in one branch. General rule of thumb: Edit at most 5 files.
 4. Before pushing, verify your branch:
     ```bash
     git branch --show-current
-    git push -u origin <topic-branch>
+    git push -u origin branch
     ```
-
-5. Once the issue is implemented and tested, open a pull request into `dev`. Pushes must be initiated by the human in the loop, never by agentic coders.
+5. Once the issue is implemented and tested, open a pull request into `dev`. Pushes and Pull Requests must be initiated and directed by the human engineers in the loop, never by agentic coders.
 
 ## Architecture & Coding Rules
 
@@ -107,12 +105,11 @@ Pull Request from Main to Dev will only occur on major releases.
 * Version management: Keep all dependency versions in `gradle/libs.versions.toml` and the app version solely in `gradle.properties` (`app.version = X.Y.Z`).
 
 ## Tests and coverage
-
-* Every behavior change must include tests, including error cases.
+Every state and behavior change must include tests, satisfy previous tests, and include potential error cases.
 * Coverage: `koverVerify` enforces at least 60% line coverage across `:shared:core` and `:shared:database` (measured on the JVM target). Do not lower thresholds or exclude production code to make a build pass.
 * Test layers:
-* `commonTest`: Validation, slug normalization (FR-2.5), pure logic.
-* `jvmTest`: CRUD with active foreign keys, Turbine state-holder tests against a real JDBC DB, backup/restore integrity, atomic registry/corruption recovery, crash consistency during delete/import.
+  * `commonTest`: Validation, slug normalization (FR-2.5), pure logic.
+  * `jvmTest`: CRUD with active foreign keys, Turbine state-holder tests against a real JDBC DB, backup/restore integrity, atomic registry/corruption recovery, crash consistency during delete/import.
 * SQLDelight: `verifyMigrations` from v1 to the latest schema version.
 * Platform driver tests (Android Emulator API 26+ & current; iOS Simulator): Verify `PRAGMA` readbacks (`foreign_keys=1`, `journal_mode=wal`, `synchronous=1`, `busy_timeout`), `sqlite_version() >= 3.27`, and `VACUUM INTO`/fallback.
 * CI matrix: Both Linux/Windows (`./gradlew check`) and macOS (`iosSimulatorArm64Test` + `linkDebugFrameworkIosSimulatorArm64`) must pass for releases.
@@ -121,20 +118,6 @@ Pull Request from Main to Dev will only occur on major releases.
 
 * No secrets in Git: Android keystores, signing passwords, Apple certificates, and local properties must never be committed; use CI secrets or untracked local properties. Update `.gitignore` immediately when adding secrets anywhere.
 * Privacy-conscious logging: Use Kermit. Release logs must never contain user input, domain data, `displayName`, `slug` (log profile `id` instead), or absolute paths (log paths relative to `DATA_ROOT`). No telemetry, analytics SDKs, or automatic crash reporting.
-
-## Pull request checklist
-
-Write [ ] for unrelated/unknown/unfullfilled or [X] for fulfilled tasks.
-
-* [ ] Branch is a topic branch, not `main`
-* [ ] Change is small and focused
-* [ ] Architecture boundaries respected (`app:* → shared:database → shared:core`)
-* [ ] Tests added or updated (including error cases)
-* [ ] `./gradlew check` passes locally (and macOS iOS tests pass in CI)
-* [ ] Kover coverage is at least 60% for `:shared:core` and `:shared:database`
-* [ ] Schema changes include numbered `.sqm` migrations and `databases/<n>.db` snapshots
-* [ ] No secrets, keystores, or unrelated files included
-* [ ] Docs updated if behavior, requirements, or setup changed
 
 ## Questions
 
